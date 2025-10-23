@@ -15,7 +15,7 @@
                 }
             }
         }
-        public Contador()
+        public Contador(int conteoInicial = 0)
         {
             Conteo = conteoInicial;
         }
