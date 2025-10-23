@@ -14,7 +14,6 @@
                    Text="Escribe un texto"/>
                 <Entry
                     BackgroundColor="LightGray"
-                    TextChanged="ONEntryText"
                     x:Name="TextEntry"/>
             </VerticalStackLayout>
         </Border>
@@ -24,11 +23,10 @@
             <Label
                 Text="Aqui se ve lo que se esta escribiendo:"/>
             <Label
-                Text="Aqui se va a ver lo que escribe el usuario"
+                Text="{Binding Source={x:Reference TextEntry}, Path=Text}"
                 Padding="0,16"
                 HorizontalOptions="Center"
                 FontAttributes="Italic"
-                x:Name="TextLabel"
                 TextColor="Blue"/>
         </VerticalStackLayout>
     </VerticalStackLayout>
