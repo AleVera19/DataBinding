@@ -89,12 +89,6 @@ public partial class MainPage : ContentPage
         }
        
     } 
-
-    private void OnSelectedOrigenesListView(object sender, SelectedItemChangedEventArgs e)
-    {
-        ActualizaCamposDeEntrada();
-    }
-
     private void OnActualizarButton_Clicked(object sender, EventArgs e)
     {
         OrigenDelPaquete? seleccioando = 
@@ -106,5 +100,10 @@ public partial class MainPage : ContentPage
             OrigenesListView.ItemsSource = null;
             OrigenesListView.ItemsSource = _Origenes;
         }
+    }
+
+    private void OrigenesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+       ActualizaCamposDeEntrada();
     }
 }
