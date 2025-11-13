@@ -1,27 +1,76 @@
 using DataBindings.Coleccion.Models;
+using System.Collections.ObjectModel;
 
 namespace DataBindings.Coleccion.Views;
 
 public partial class MainPage : ContentPage
 {
-	private List<OrigenDelPaquete> _Origenes;
+    private OrigenDelPaquete? _OrigenSeleccionado;
+    private string _NombreDelOrigen = string.Empty;
+    private string _RutaDelOrigen = string.Empty;
+
+    public ObservableCollection<OrigenDelPaquete > Origenes
+    {
+        get;
+    }
+
+    public OrigenDelPaquete? OrigenSeleccionado
+    {
+        get => _OrigenSeleccionado;
+        set
+        {
+            if (_OrigenSeleccionado != value)
+            {
+                _OrigenSeleccionado = value;
+                OnPropertyChanged(nameof(OrigenSeleccionado));
+            }
+        }
+    }
+
+    public string NombreDelOrigen
+    {
+        get => _NombreDelOrigen;
+        set
+        {
+            if ( _NombreDelOrigen != value)
+            {
+                _NombreDelOrigen = value;
+                OnPropertyChanged (nameof(NombreDelOrigen));
+            }
+        }
+
+    }
+    public string RutaDelOrigen
+    {
+        get => _RutaDelOrigen;
+        set
+        {
+            if (_RutaDelOrigen != value)
+            {
+                _RutaDelOrigen= value;
+                OnPropertyChanged(nameof(RutaDelOrigen));
+            }
+        }
+    }
+
 	public MainPage()
 	{
 		InitializeComponent();
-		_Origenes = new List<OrigenDelPaquete>();
+		Origenes = new ObservableCollection<OrigenDelPaquete>();
 		CargarDatos();
-		OrigenesListView.ItemsSource = _Origenes;
+        BindingContext = this;
+        OrigenSeleccionado = Origenes[0];
 	}
 
 	private void CargarDatos()
 	{
-		_Origenes.Add(new OrigenDelPaquete
+		Origenes.Add(new OrigenDelPaquete
 		{
 			Nombre = "nuget.org",
 			Origen = "https://api.nuget.org/v3/index.json",
 			EstaHabilitado = true
 		});
-        _Origenes.Add(new OrigenDelPaquete
+        Origenes.Add(new OrigenDelPaquete
         {
             Nombre = "Microsoft Visual Studio Offline Packages",
             Origen = "C:\\Program Files (x86)\\Microsoft SDKs\\NugetPackage\\",
@@ -37,73 +86,60 @@ public partial class MainPage : ContentPage
             Origen = "URL o ruta del origen del paquete",
             EstaHabilitado = false,
         };
-        _Origenes.Add(origen);
-        OrigenesListView.ItemsSource = null;
-        OrigenesListView.ItemsSource = _Origenes;
-        OrigenesListView.SelectedItem = origen;
-        ActualizaCamposDeEntrada();
-    }
-    private void ActualizaCamposDeEntrada()
-    {
-        var origen = OrigenesListView.SelectedItem as OrigenDelPaquete;
-        if ( origen != null)
-        {
-            NombreEntry.Text = origen.Nombre;
-            OrigenEntry.Text = origen.Origen;
-        }
-        else
-            {
-            NombreEntry.Text = null;
-            OrigenEntry.Text = null;
-            }
+        Origenes.Add(origen);
+        OrigenSeleccionado = origen;
     }
 
     private void OnRemoveButton_Clicked(object sender, EventArgs e)
     {
-        OrigenDelPaquete Seleccionado = 
-            (OrigenDelPaquete) OrigenesListView.SelectedItem;
-        if (Seleccionado != null)
+        if (OrigenSeleccionado != null)
         {
-            var indice = _Origenes.IndexOf(Seleccionado);
+            var indice = Origenes.IndexOf(OrigenSeleccionado);
             OrigenDelPaquete? nuevoSeleccionado;
-            if (indice < _Origenes.Count - 1)
+            if (indice < Origenes.Count - 1)
             {
-                nuevoSeleccionado = _Origenes[indice + 1];
+                nuevoSeleccionado = Origenes[indice + 1];
             }
             else
             {
-                if (_Origenes.Count > 1)
+                if (Origenes.Count > 1)
                 {
-                       nuevoSeleccionado = _Origenes[_Origenes.Count - 2];
+                       nuevoSeleccionado = Origenes[Origenes.Count - 2];
                 }
                 else
                 {
                     nuevoSeleccionado=null;
                 }
             }
-           _Origenes.Remove(Seleccionado);
-            OrigenesListView.ItemsSource = null;
-            OrigenesListView.ItemsSource = _Origenes;
-            OrigenesListView.SelectedItem = nuevoSeleccionado;
-            ActualizaCamposDeEntrada();
+           Origenes.Remove(OrigenSeleccionado);
+            this.OrigenSeleccionado = nuevoSeleccionado;
         }
        
     } 
     private void OnActualizarButton_Clicked(object sender, EventArgs e)
     {
-        OrigenDelPaquete? seleccioando = 
-            OrigenesListView.SelectedItem as OrigenDelPaquete;
-        if (seleccioando != null)
+        if (OrigenSeleccionado != null)
         {
-            seleccioando.Nombre = NombreEntry.Text;
-            seleccioando.Origen = OrigenEntry.Text;
-            OrigenesListView.ItemsSource = null;
-            OrigenesListView.ItemsSource = _Origenes;
+            if (!OrigenSeleccionado.Nombre.Equals(NombreDelOrigen)
+                || !OrigenSeleccionado.Origen.Equals(RutaDelOrigen))
+            {
+                OrigenSeleccionado.Nombre = NombreDelOrigen;
+                OrigenSeleccionado.Origen = RutaDelOrigen;
+            }
         }
     }
-
     private void OrigenesListView_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-       ActualizaCamposDeEntrada();
+        if (OrigenSeleccionado != null)
+        {
+            NombreDelOrigen = OrigenSeleccionado.Nombre;
+            RutaDelOrigen = OrigenSeleccionado.Origen;
+        }
+        else
+        {
+            NombreDelOrigen = String.Empty;
+            RutaDelOrigen= String.Empty;
+        }
+
     }
 }
